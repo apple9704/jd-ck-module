@@ -248,7 +248,7 @@ function extractAll(headers, body, url) {
   const ua = headerGet(headers, "User-Agent");
   // 只认京东 App 的请求：微信小程序/H5 的 UA 是 Mozilla...MicroMessenger，
   // 它的 pt_key 不是 App 登录态，上传会覆盖面板里有效的 App CK
-  if (!ua.startsWith("jdapp;")) return null;
+  if (!/^(?:jdapp;|JD4iPhone\/)/i.test(ua)) return null;
   const fields = {
     pt_key: mKey[1].replace(/[,;]+$/, ""),
     pt_pin: mPin[1].replace(/[,;]+$/, ""),
@@ -405,7 +405,7 @@ async function main() {
   const value = order.filter((k) => f[k]).map((k) => k + "=" + f[k]).join(";") + ";";
 
   const missing = [];
-  if (!f["User-Agent"] || !f["User-Agent"].startsWith("jdapp;")) missing.push("UA");
+  if (!f["User-Agent"] || !/^(?:jdapp;|JD4iPhone\/)/i.test(f["User-Agent"])) missing.push("UA");
   if (!f.uuid) missing.push("uuid");
   if (!f["x-api-eid-token"]) missing.push("eid_token");
   if (!f["wg-sdk-token"]) missing.push("wg-sdk-token");
